@@ -1,2 +1,43 @@
 # 本地工具状态（AI 助手工作记忆）
 .workbuddy/
+
+# graphify 知识图谱索引（本地产物，可由文档重建）
+graphify-out/
+
+# 若把独立 gbrain home 放进项目内，需忽略
+.gbrain-home/
+
+# 运行时产物：数据库 / 向量库 / 上传文件 / 审计日志 / 真题缓存
+data/*
+!data/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# 前端
+node_modules/
+dist/
+.vite/
+*.local
+
+# 桌面打包
+build/
+*.spec.bak
+
+# 密钥与环境
+.env
+.env.*
+!.env.example
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
