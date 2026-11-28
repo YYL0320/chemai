@@ -1,0 +1,7 @@
+fastapi==0.165.0
+uvicorn[standard]
+sqlalchemy==2.0.44
+pyjwt==2.10.1
+alembic
+pytest
+httpx

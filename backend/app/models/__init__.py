@@ -18,6 +18,9 @@ from .org import Class, Grade, School
 # 身份
 from .identity import Account, Parent, Student, Teacher
 
+# 教师入驻申请
+from .application import TeacherApplication
+
 # 教学链
 from .teaching import ExamRecord, Question, StudentAnswer, TeacherClassSubject
 
@@ -60,4 +63,5 @@ __all__ = [
     "QuestionSet",
     "QuestionSetItem",
     "HistoricalExam",
+    "TeacherApplication",
 ]

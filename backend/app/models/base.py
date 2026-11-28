@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import BigInteger, DateTime, func
+from sqlalchemy import BigInteger, DateTime, Integer, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -33,8 +33,15 @@ class TimestampMixin:
 
 
 class PKMixin:
-    """自增主键。"""
+    """自增主键。
+
+    BigInteger 对 MySQL 生效;SQLite 下 variant 为 Integer,
+    否则 SQLite 不把 BIGINT 主键当 rowid 别名,插入无法自增。
+    """
 
     id: Mapped[int] = mapped_column(
-        BigInteger, primary_key=True, autoincrement=True, comment="主键"
+        BigInteger().with_variant(Integer, "sqlite"),
+        primary_key=True,
+        autoincrement=True,
+        comment="主键",
     )

@@ -50,6 +50,9 @@ class Teacher(Base, PKMixin, TimestampMixin):
     school_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("school.id"), nullable=False, index=True, comment="所属学校"
     )
+    account_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("account.id"), index=True, comment="反向指针:对应统一账户(ADR-0002)"
+    )
 
     barrier_config: Mapped[BarrierConfig | None] = relationship(back_populates="teacher")
     class_subjects: Mapped[list[TeacherClassSubject]] = relationship(back_populates="teacher")
@@ -63,6 +66,14 @@ class Student(Base, PKMixin, TimestampMixin):
     name: Mapped[str] = mapped_column(String(64), nullable=False, comment="姓名")
     class_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("class.id"), nullable=False, index=True, comment="所属班级"
+    )
+    account_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("account.id"), index=True, comment="反向指针:对应统一账户(ADR-0002)"
+    )
+    status: Mapped[TeacherAccountStatus] = mapped_column(
+        default=TeacherAccountStatus.APPROVED,
+        nullable=False,
+        comment="学生账号状态(22 号 §6,默认 approved)",
     )
 
     # 障碍画像三个维度，三值之和为 1（§9.1）
@@ -105,6 +116,9 @@ class Parent(Base, PKMixin, TimestampMixin):
     name: Mapped[str] = mapped_column(String(64), nullable=False, comment="姓名")
     phone: Mapped[str | None] = mapped_column(String(32), index=True, comment="手机号")
     email: Mapped[str | None] = mapped_column(String(128), comment="邮箱")
+    account_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("account.id"), index=True, comment="反向指针:对应统一账户(ADR-0002)"
+    )
 
     bindings: Mapped[list[StudentParentBinding]] = relationship(back_populates="parent")
     notifications: Mapped[list[ParentNotification]] = relationship(back_populates="parent")
