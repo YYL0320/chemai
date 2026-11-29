@@ -43,3 +43,6 @@ Thumbs.db
 .vscode/
 backend/chemai_dev.db
 backend/*.db
+
+# gstack QA 证据与本地运行产物
+.gstack/
