@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import AuthContext, get_current_user, get_parent_id
 from app.core.jwt import sign_access, sign_refresh
-from app.core.ratelimit import not_locked, record_failure, record_success
+from app.core.ratelimit import is_locked, record_failure, record_success
+from app.core.security import verify_password
 from app.db import get_db
 from app.models import Account, Student, StudentParentBinding
 from app.models.enums import BindingStatus
@@ -24,12 +25,10 @@ class ParentLoginIn(BaseModel):
 @router.post("/login")
 def parent_login(body: ParentLoginIn, request: Request, db: Session = Depends(get_db)):
     key = f"parent-login:{request.client.host}:{body.username}"
-    if not not_locked(key):
+    if is_locked(key):
         raise HTTPException(status_code=429, detail="失败次数过多,请 15 分钟后重试")
 
     account = db.query(Account).filter_by(username=body.username).first()
-    from app.core.security import verify_password
-
     if (
         account is None
         or account.role.value != "parent"

@@ -103,6 +103,21 @@ def test_refresh_exchange(client, seed):
     assert response.json()["access_token"]
 
 
+def test_refresh_token_carries_school_id_for_teacher(client, seed):
+    """R1 字面合规:refresh payload 同样含 school_id(家长除外,R2)。"""
+    seed.school_grade_class()
+    seed.teacher()
+    tokens = login(client, "/api/auth/login", "13800000001", "000001").json()
+
+    import base64, json
+
+    payload = json.loads(
+        base64.urlsafe_b64decode(tokens["refresh_token"].split(".")[1] + "==")
+    )
+    assert payload["school_id"] == 1
+    assert payload["type"] == "refresh"
+
+
 def test_refresh_rejects_access_token(client, seed):
     seed.school_grade_class()
     seed.teacher()

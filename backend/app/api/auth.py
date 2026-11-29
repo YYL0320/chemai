@@ -7,10 +7,11 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.core.jwt import JwtError, sign_access, sign_refresh, verify_refresh
-from app.core.ratelimit import not_locked, record_failure, record_success
+from app.core.ratelimit import is_locked, record_failure, record_success
+from app.core.security import verify_password
 from app.db import get_db
 from app.models import Account, Class, Grade, Student, Teacher
-from app.models.enums import AccountRole, TeacherAccountStatus
+from app.models.enums import AccountRole, AccountStatus
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -55,22 +56,20 @@ def _jwt_role(db: Session, account: Account) -> str:
 def _status_rejected(db: Session, account: Account) -> bool:
     if account.role.value == "teacher":
         teacher = db.get(Teacher, account.role_id)
-        return teacher is None or teacher.account_status != TeacherAccountStatus.APPROVED
+        return teacher is None or teacher.account_status != AccountStatus.APPROVED
     if account.role.value == "student":
         student = db.get(Student, account.role_id)
-        return student is None or student.status != TeacherAccountStatus.APPROVED
+        return student is None or student.status != AccountStatus.APPROVED
     return False
 
 
 @router.post("/login")
 def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     key = f"login:{request.client.host}:{body.username}"
-    if not not_locked(key):
+    if is_locked(key):
         raise HTTPException(status_code=429, detail="失败次数过多,请 15 分钟后重试")
 
     account = db.query(Account).filter_by(username=body.username).first()
-    from app.core.security import verify_password
-
     if account is None or not verify_password(body.password, account.password_hash):
         record_failure(key)
         raise HTTPException(status_code=401, detail="用户名或密码错误")
@@ -87,7 +86,9 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
         "access_token": sign_access(
             user_id=account.id, role=role, school_id=_school_id_for(db, account)
         ),
-        "refresh_token": sign_refresh(user_id=account.id, role=role),
+        "refresh_token": sign_refresh(
+            user_id=account.id, role=role, school_id=_school_id_for(db, account)
+        ),
         "token_type": "bearer",
         "role": role,
     }

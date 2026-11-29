@@ -13,7 +13,7 @@ from sqlalchemy import BigInteger, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, PKMixin, TimestampMixin
-from .enums import TeacherAccountStatus
+from .enums import AccountStatus
 
 
 class TeacherApplication(Base, PKMixin, TimestampMixin):
@@ -25,8 +25,8 @@ class TeacherApplication(Base, PKMixin, TimestampMixin):
     phone: Mapped[str] = mapped_column(String(32), nullable=False, index=True, comment="手机号码")
     school_name: Mapped[str] = mapped_column(String(128), nullable=False, comment="学校名称")
     subject: Mapped[str] = mapped_column(String(32), nullable=False, comment="教授学科")
-    status: Mapped[TeacherAccountStatus] = mapped_column(
-        default=TeacherAccountStatus.PENDING,
+    status: Mapped[AccountStatus] = mapped_column(
+        default=AccountStatus.PENDING,
         nullable=False,
         index=True,
         comment="审批状态:pending/approved/rejected",
@@ -34,5 +34,5 @@ class TeacherApplication(Base, PKMixin, TimestampMixin):
     approver_account_id: Mapped[int | None] = mapped_column(
         BigInteger, comment="审批人的统一账户 ID"
     )
-    approved_at: Mapped[datetime | None] = mapped_column(DateTime, comment="审批完成时间")
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime, comment="审批完成时间")
     reject_reason: Mapped[str | None] = mapped_column(String(255), comment="驳回原因")

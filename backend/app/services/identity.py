@@ -11,10 +11,10 @@ from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
 from app.models import Account, Parent, Student, Teacher
-from app.models.enums import AccountRole, TeacherAccountStatus, TeacherRole
+from app.models.enums import AccountRole, AccountStatus, TeacherRole
 
 
-def _default_password(phone: str | None) -> str:
+def default_password(phone: str | None) -> str:
     """初始密码 = 手机号后 6 位(22 号 §5.1);无手机号时随机。"""
     if phone and len(phone) >= 6:
         return phone[-6:]
@@ -46,7 +46,7 @@ def create_teacher_with_account(
     school_id: int,
     role: TeacherRole = TeacherRole.TEACHER,
     password: str | None = None,
-    account_status: TeacherAccountStatus = TeacherAccountStatus.APPROVED,
+    account_status: AccountStatus = AccountStatus.APPROVED,
 ) -> tuple[Teacher, Account]:
     """教师入驻审批通过后的开户路径:同事务建 Teacher + Account。"""
     teacher = Teacher(
@@ -54,7 +54,7 @@ def create_teacher_with_account(
         phone=phone,
         school_id=school_id,
         role=role,
-        account_status=account_status or TeacherAccountStatus.APPROVED,
+        account_status=account_status or AccountStatus.APPROVED,
     )
     session.add(teacher)
     session.flush()  # 拿到 teacher.id 写入 Account.role_id
@@ -64,7 +64,7 @@ def create_teacher_with_account(
         role=AccountRole.TEACHER,
         role_id=teacher.id,
         username=phone,
-        password=password or _default_password(phone),
+        password=password or default_password(phone),
     )
     teacher.account_id = account.id
     session.flush()
@@ -89,7 +89,7 @@ def create_parent_with_account(
         role=AccountRole.PARENT,
         role_id=parent.id,
         username=phone,
-        password=password or _default_password(phone),
+        password=password or default_password(phone),
     )
     parent.account_id = account.id
     session.flush()
@@ -104,7 +104,9 @@ def create_student_with_account(
     username: str,
     password: str,
 ) -> tuple[Student, Account]:
-    """学生开户路径(spec R1 学生登录的必要前置):同事务建 Student + Account。"""
+    """学生开户路径(spec R1 学生登录的必要前置):同事务建 Student + Account。
+
+    生产消费方:学生管理 change(当前仅测试使用,ADR-0002 一致性不变)。"""
     student = Student(name=name, class_id=class_id)
     session.add(student)
     session.flush()

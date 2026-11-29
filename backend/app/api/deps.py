@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.permissions import can
 from app.db import get_db
 from app.models import Account, Class, Grade, Student, Teacher
-from app.models.enums import TeacherAccountStatus
+from app.models.enums import AccountStatus
 
 _STAFF_ROLES = ("sys_admin", "academic_admin", "subject_lead", "teacher")
 
@@ -28,7 +28,10 @@ class AuthContext:
 
 
 def get_current_user(request: Request, db: Session = Depends(get_db)) -> AuthContext:
-    """L2 检查器第一段:JWT 已由中间件验签,这里查账户状态(ADR-0004)。"""
+    """L2 检查器第一段:JWT 已由中间件验签,这里查账户状态(ADR-0004)。
+
+    不变量:所有受保护端点必须经由 get_current_user / require_permission
+    取用户上下文——即时失效(spec R3)只在这里生效,L1 只验签。"""
     claims = getattr(request.state, "claims", None)
     if claims is None:
         raise HTTPException(status_code=401, detail="未认证")
@@ -42,7 +45,7 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> AuthCon
 
     if role == "student":
         student = db.get(Student, account.role_id)
-        if student is None or student.status != TeacherAccountStatus.APPROVED:
+        if student is None or student.status != AccountStatus.APPROVED:
             raise HTTPException(status_code=401, detail="学生账户不可用")
         clazz = db.get(Class, student.class_id)
         grade = db.get(Grade, clazz.grade_id) if clazz else None
@@ -50,7 +53,7 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> AuthCon
 
     if role in _STAFF_ROLES:
         teacher = db.get(Teacher, account.role_id)
-        if teacher is None or teacher.account_status != TeacherAccountStatus.APPROVED:
+        if teacher is None or teacher.account_status != AccountStatus.APPROVED:
             raise HTTPException(status_code=401, detail="教师账户不可用")
         return AuthContext(account=account, role=role, school_id=teacher.school_id)
 

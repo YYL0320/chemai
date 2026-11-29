@@ -7,7 +7,7 @@ import time
 import pytest
 
 from app.core import ratelimit
-from app.core.ratelimit import not_locked, record_failure, record_success, reset_all
+from app.core.ratelimit import is_locked, record_failure, record_success, reset_all
 
 
 @pytest.fixture(autouse=True)
@@ -20,17 +20,17 @@ def _clean():
 def test_locks_after_max_failures():
     for _ in range(5):
         record_failure("k")
-    assert not_locked("k") is False
+    assert is_locked("k") is True
 
 
 def test_unlocks_after_window(monkeypatch):
     for _ in range(5):
         record_failure("k")
-    assert not_locked("k") is False
+    assert is_locked("k") is True
 
     real_time = time.time
     monkeypatch.setattr(ratelimit.time, "time", lambda: real_time() + 901)
-    assert not_locked("k") is True  # 15 分钟窗口过后解锁
+    assert is_locked("k") is False  # 15 分钟窗口过后解锁
 
 
 def test_success_resets_failures():
@@ -39,11 +39,11 @@ def test_success_resets_failures():
     record_success("k")
     for _ in range(4):
         record_failure("k")
-    assert not_locked("k") is True  # 未达 5 次:成功清零后 4 次不锁
+    assert is_locked("k") is False  # 未达 5 次:成功清零后 4 次不锁
 
 
 def test_keys_are_independent():
     for _ in range(5):
         record_failure("a")
-    assert not_locked("a") is False
-    assert not_locked("b") is True
+    assert is_locked("a") is True
+    assert is_locked("b") is False

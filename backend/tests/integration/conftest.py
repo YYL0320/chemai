@@ -67,13 +67,13 @@ class Seeder:
         return clazz.id
 
     def teacher(self, *, name="李老师", phone="13800000001", class_id=None, status="approved"):
-        from app.models.enums import TeacherAccountStatus, TeacherRole
+        from app.models.enums import AccountStatus, TeacherRole
         from app.services.identity import create_teacher_with_account
 
         status_map = {
-            "approved": TeacherAccountStatus.APPROVED,
-            "pending": TeacherAccountStatus.PENDING,
-            "rejected": TeacherAccountStatus.REJECTED,
+            "approved": AccountStatus.APPROVED,
+            "pending": AccountStatus.PENDING,
+            "rejected": AccountStatus.REJECTED,
         }
         teacher, account = create_teacher_with_account(
             self.session,
@@ -104,7 +104,7 @@ class Seeder:
         return {"id": student.id, "username": username, "password": password}
 
     def admin(self, *, role_value="sys_admin", phone="13000000000"):
-        from app.models.enums import TeacherAccountStatus, TeacherRole
+        from app.models.enums import AccountStatus, TeacherRole
         from app.services.identity import create_teacher_with_account
 
         role = TeacherRole(role_value)
@@ -114,7 +114,7 @@ class Seeder:
             phone=phone,
             school_id=1,
             role=role,
-            account_status=TeacherAccountStatus.APPROVED,
+            account_status=AccountStatus.APPROVED,
         )
         self.session.commit()
         return {"id": teacher.id, "username": phone, "password": phone[-6:], "account_id": account.id}

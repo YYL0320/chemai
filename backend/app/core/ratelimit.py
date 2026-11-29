@@ -15,15 +15,15 @@ _locks: dict[str, float] = {}
 _failures: dict[str, int] = {}
 
 
-def not_locked(key: str) -> bool:
+def is_locked(key: str) -> bool:
     unlock_at = _locks.get(key)
     if unlock_at is None:
-        return True
+        return False
     if time.time() >= unlock_at:
         _locks.pop(key, None)
         _failures.pop(key, None)
-        return True
-    return False
+        return False
+    return True
 
 
 def record_failure(key: str) -> None:

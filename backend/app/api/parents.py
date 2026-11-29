@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import AuthContext, require_permission
 from app.db import get_db
-from app.services.identity import create_parent_with_account
+from app.services.identity import create_parent_with_account, default_password
 
 router = APIRouter(prefix="/api/parents", tags=["parents"])
 
@@ -30,4 +30,4 @@ def create_parent(
     )
     db.commit()
     # 初始密码 = 手机号后 6 位(22 号 §5.1 同款约定),仅创建响应返回一次
-    return {"id": parent.id, "initial_password": body.phone[-6:]}
+    return {"id": parent.id, "initial_password": default_password(body.phone)}

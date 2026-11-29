@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Account, Parent, Student, Teacher, TeacherApplication
 from app.models.base import Base
-from app.models.enums import AccountRole, TeacherAccountStatus, TeacherRole
+from app.models.enums import AccountRole, AccountStatus, TeacherRole
 from app.services.identity import (
     create_parent_with_account,
     create_teacher_with_account,
@@ -41,7 +41,7 @@ def test_student_status_defaults_approved(session):
     student = Student(name="张三", class_id=1)
     session.add(student)
     session.flush()
-    assert student.status == TeacherAccountStatus.APPROVED
+    assert student.status == AccountStatus.APPROVED
 
 
 def test_teacher_and_parent_have_account_pointer_columns(session):
@@ -85,6 +85,6 @@ def test_teacher_application_defaults_pending(session):
     )
     session.add(application)
     session.flush()
-    assert application.status == TeacherAccountStatus.PENDING
+    assert application.status == AccountStatus.PENDING
     assert application.approver_account_id is None
-    assert application.approved_at is None
+    assert application.reviewed_at is None

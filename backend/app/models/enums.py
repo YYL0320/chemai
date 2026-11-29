@@ -3,7 +3,7 @@
 33 号 §八 固定 5 个业务枚举（R17：不得扩展为自由文本）：
 障碍类型、考试类型、题目来源、题目审核状态、题目难度。
 
-身份域的 2 个枚举（TeacherAccountStatus / TeacherRole）来自 §2.2，
+身份域的 2 个枚举（AccountStatus / TeacherRole）来自 §2.2，
 不属 §八 的 5 个，但同样必须是枚举而非自由文本。
 """
 
@@ -54,7 +54,7 @@ class Difficulty(str, Enum):
     COMPETITION = "competition"  # 竞赛
 
 
-class TeacherAccountStatus(str, Enum):
+class AccountStatus(str, Enum):
     """教师账号状态 —— 控制能否登录（§2.2）。"""
 
     PENDING = "pending"    # 待审核

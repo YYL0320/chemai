@@ -55,17 +55,18 @@ def sign_access(*, user_id: int, role: str, school_id: int | None = None) -> str
     return _encode(payload)
 
 
-def sign_refresh(*, user_id: int, role: str) -> str:
+def sign_refresh(*, user_id: int, role: str, school_id: int | None = None) -> str:
     now = int(time.time())
-    return _encode(
-        {
-            "user_id": user_id,
-            "role": role,
-            "type": "refresh",
-            "iat": now,
-            "exp": now + _REFRESH_TTL,
-        }
-    )
+    payload: dict = {
+        "user_id": user_id,
+        "role": role,
+        "type": "refresh",
+        "iat": now,
+        "exp": now + _REFRESH_TTL,
+    }
+    if school_id is not None:
+        payload["school_id"] = school_id
+    return _encode(payload)
 
 
 def verify_access(token: str) -> dict:

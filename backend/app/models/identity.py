@@ -14,7 +14,7 @@ from sqlalchemy import BigInteger, DateTime, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, PKMixin, TimestampMixin
-from .enums import AccountRole, TeacherAccountStatus, TeacherRole
+from .enums import AccountRole, AccountStatus, TeacherRole
 
 
 class Account(Base, PKMixin, TimestampMixin):
@@ -41,8 +41,8 @@ class Teacher(Base, PKMixin, TimestampMixin):
 
     name: Mapped[str] = mapped_column(String(64), nullable=False, comment="姓名")
     phone: Mapped[str | None] = mapped_column(String(32), index=True, comment="手机号")
-    account_status: Mapped[TeacherAccountStatus] = mapped_column(
-        default=TeacherAccountStatus.PENDING, nullable=False, comment="账号状态"
+    account_status: Mapped[AccountStatus] = mapped_column(
+        default=AccountStatus.PENDING, nullable=False, comment="账号状态"
     )
     role: Mapped[TeacherRole] = mapped_column(
         default=TeacherRole.TEACHER, nullable=False, comment="角色"
@@ -70,8 +70,8 @@ class Student(Base, PKMixin, TimestampMixin):
     account_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("account.id"), index=True, comment="反向指针:对应统一账户(ADR-0002)"
     )
-    status: Mapped[TeacherAccountStatus] = mapped_column(
-        default=TeacherAccountStatus.APPROVED,
+    status: Mapped[AccountStatus] = mapped_column(
+        default=AccountStatus.APPROVED,
         nullable=False,
         comment="学生账号状态(22 号 §6,默认 approved)",
     )

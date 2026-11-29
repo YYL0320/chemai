@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.api.deps import AuthContext, get_current_user, get_parent_id, require_permission
-from app.core.ratelimit import not_locked, record_failure, record_success
+from app.core.ratelimit import is_locked, record_failure, record_success
 from app.db import get_db
 from app.models import Student, StudentParentBinding
 from app.models.enums import BindingStatus
@@ -42,7 +42,7 @@ def generate_bind_code(
 def bind(body: BindIn, request: Request, db: Session = Depends(get_db), user: AuthContext = Depends(get_current_user)):
     parent_id = get_parent_id(user)
     key = f"bind:{request.client.host}:{parent_id}:{body.student_id}"
-    if not not_locked(key):
+    if is_locked(key):
         raise HTTPException(status_code=429, detail="失败次数过多,请 15 分钟后重试")
 
     student = db.get(Student, body.student_id)

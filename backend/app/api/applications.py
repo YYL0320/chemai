@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import AuthContext, require_permission
 from app.db import get_db
 from app.models import TeacherApplication
-from app.models.enums import TeacherAccountStatus
+from app.models.enums import AccountStatus
 from app.services.identity import create_teacher_with_account
 
 router = APIRouter(prefix="/api/teacher-applications", tags=["applications"])
@@ -58,15 +58,15 @@ def approve(
     application = db.get(TeacherApplication, application_id)
     if application is None:
         raise HTTPException(status_code=404, detail="申请不存在")
-    if application.status != TeacherAccountStatus.PENDING:
+    if application.status != AccountStatus.PENDING:
         raise HTTPException(status_code=409, detail="该申请已处理(D8:重复审批返回 409)")
 
     teacher, account = create_teacher_with_account(
         db, name=application.name, phone=application.phone, school_id=body.school_id
     )
-    application.status = TeacherAccountStatus.APPROVED
+    application.status = AccountStatus.APPROVED
     application.approver_account_id = user.account.id
-    application.approved_at = datetime.now(timezone.utc)
+    application.reviewed_at = datetime.now(timezone.utc)
     db.commit()
     return {"teacher_id": teacher.id, "account_id": account.id}
 
@@ -85,12 +85,12 @@ def reject(
     application = db.get(TeacherApplication, application_id)
     if application is None:
         raise HTTPException(status_code=404, detail="申请不存在")
-    if application.status != TeacherAccountStatus.PENDING:
+    if application.status != AccountStatus.PENDING:
         raise HTTPException(status_code=409, detail="该申请已处理")
 
-    application.status = TeacherAccountStatus.REJECTED
+    application.status = AccountStatus.REJECTED
     application.approver_account_id = user.account.id
     application.reject_reason = body.reason
-    application.approved_at = datetime.now(timezone.utc)
+    application.reviewed_at = datetime.now(timezone.utc)
     db.commit()
     return {"id": application.id, "status": "rejected"}

@@ -95,7 +95,7 @@ def upgrade() -> None:
     sa.Column('subject', sa.String(length=32), nullable=False, comment='教授学科'),
     sa.Column('status', sa.Enum('PENDING', 'APPROVED', 'REJECTED', name='teacheraccountstatus'), nullable=False, comment='审批状态:pending/approved/rejected'),
     sa.Column('approver_account_id', sa.BigInteger(), nullable=True, comment='审批人的统一账户 ID'),
-    sa.Column('approved_at', sa.DateTime(), nullable=True, comment='审批完成时间'),
+    sa.Column('reviewed_at', sa.DateTime(), nullable=True, comment='审批完成时间'),
     sa.Column('reject_reason', sa.String(length=255), nullable=True, comment='驳回原因'),
     sa.Column('id', sa.BigInteger().with_variant(sa.Integer(), 'sqlite'), autoincrement=True, nullable=False, comment='主键'),
     sa.Column('created_at', sa.DateTime(), server_default=sa.text('(CURRENT_TIMESTAMP)'), nullable=False, comment='创建时间'),
